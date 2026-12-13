@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;display:flex;gap:8px;background:#fff"><script type="module">
+// Shows near-miss pictures built from real frames, to check that heads are hidden.
+import { Detector } from '/src/vision/detector.ts';
+import { Tracker } from '/src/core/tracker.ts';
+import { eventPicture } from '/src/ui/pictures.ts';
+const d = await Detector.load('yolox_tiny', location.origin + '/'), v = document.createElement('video');
+v.muted = true; v.src = '/samples/mixed.mp4'; await new Promise(r => v.onloadeddata = r);
+for (const t0 of [1.6, 47.0]) {
+  const tr = new Tracker(); let c;
+  for (let t = t0 - .5; t <= t0 + .01; t += .125) { v.currentTime = t; await new Promise(r => v.onseeked = r); c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext('2d').drawImage(v, 0, 0); tr.update(await d.detect(c, c.width, c.height), t); }
+  const px = tr.all(), p = px.filter(x => x.kind === 'person' || x.kind === 'bicycle'), pic = eventPicture(c, { t: t0, vehicleId: -1, personIds: p.map(x => x.id) }, px, c.width, true);
+  pic.style.width = '600px'; pic.style.height = '375px'; document.body.append(pic);
+}
+window.done = 1;
+</script>

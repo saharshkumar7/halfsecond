@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#222;color:#fff;font:12px sans-serif"><div id="g" style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px"></div><script type="module">
+import { Detector } from '/src/vision/detector.ts';
+const q=new URLSearchParams(location.search);
+const d=await Detector.load(q.get('m')??'yolox_nano',location.origin+'/');
+const v=document.createElement('video');v.muted=true;v.src='/samples/'+q.get('c');await new Promise(r=>v.onloadeddata=r);
+for(let i=0;i<12;i++){v.currentTime=v.duration*(i+.5)/12;await new Promise(r=>v.onseeked=r);
+const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.style.width='100%';const x=c.getContext('2d');x.drawImage(v,0,0);
+const dets=await d.detect(c,c.width,c.height,.3);x.strokeStyle=x.fillStyle='lime';x.lineWidth=3;x.font='20px sans-serif';
+for(const b of dets){x.strokeRect(b.x,b.y,b.w,b.h);x.fillText(b.kind+' '+b.score.toFixed(2),b.x+3,b.y+20)}
+const w=document.createElement('div');w.append(c,`${v.currentTime.toFixed(1)}s`);g.append(w)}
+window.done=1</script>

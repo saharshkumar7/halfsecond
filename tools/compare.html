@@ -1,0 +1,18 @@
+<!doctype html><meta charset="utf-8"><pre id="o"></pre><script type="module">
+// Same frames, both models, same tracker: what does each one actually count?
+import { Detector } from '/src/vision/detector.ts';
+import { Tracker } from '/src/core/tracker.ts';
+import { analyse } from '/src/core/nearmiss.ts';
+const say = s => { o.textContent += s + '\n'; };
+for (const clip of (new URLSearchParams(location.search).get('c') ?? 'cars,mixed').split(',')) {
+  const v = document.createElement('video'); v.muted = true; v.src = `/samples/${clip}.mp4`; await new Promise(r => v.onloadeddata = r);
+  const W = v.videoWidth, H = v.videoHeight, models = ['yolox_nano', 'yolox_tiny'], ds = [], tr = models.map(() => new Tracker()), seen = [0, 0];
+  for (const m of models) ds.push(await Detector.load(m, location.origin + '/'));
+  for (let t = 0; t < v.duration - .1; t += .125) {
+    v.currentTime = t; await new Promise(r => v.onseeked = r); const b = await createImageBitmap(v);
+    for (let i = 0; i < 2; i++) { const d = await ds[i].detect(b, W, H); seen[i] += d.filter(x => x.score > .45).length; tr[i].update(d, t); }
+  }
+  models.forEach((m, i) => { const px = tr[i].all(), a = analyse(px, W, H, v.duration); say(`${clip} ${m}: boxes ${seen[i]}, raw tracks ${px.filter(p => p.points.length > 4).map(p => p.kind + '@' + p.points[0].t.toFixed(0) + 'x' + p.points.length).join(' ')} | people ${a.people} moving ${a.vehicles} cam ${a.camera.tilt.toFixed(2)}/${a.camera.height.toFixed(1)} ${a.camera.quality}`); });
+}
+window.done = 1;
+</script>
