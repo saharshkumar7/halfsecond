@@ -29,6 +29,7 @@ No score is given below 10 people or 1 minute.
 
 ## Made for repeat use
 
+- **X-ray mode**: shows the engine's working while it runs: a 1 metre grid on the road, each vehicle's speed and path, the gap expected between a person and a vehicle, and what each step is doing. On for the example, optional when filming.
 - **Review**: a person answers yes or no to each near-miss and adds any the app missed. The score updates and the tally goes in the report.
 - **Gate history**: named places keep their scores over time. Log a change, such as a speed breaker, and compare before and after.
 - **Slower traffic**: shows the stopping distance at a lower speed (1.5 s to react, then 7 m/s2 on a dry road). It does not predict near-misses avoided.

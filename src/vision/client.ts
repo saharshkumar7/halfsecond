@@ -7,6 +7,8 @@ export class DetectorClient {
   private waiting = new Map<number, { ok: (v: any) => void; no: (e: Error) => void }>();
   private id = 0;
   private loaded: ModelId | null = null;
+  /** Which chip runs the detector, once it is loaded. */
+  backend: 'webgpu' | 'wasm' | null = null;
   onProgress: (fraction: number) => void = () => {};
 
   constructor() {
@@ -25,7 +27,7 @@ export class DetectorClient {
 
   async load(model: ModelId) {
     if (this.loaded === model) return;
-    await this.call({ type: 'load', model, base: new URL('./', document.baseURI).href });
+    this.backend = await this.call<'webgpu' | 'wasm'>({ type: 'load', model, base: new URL('./', document.baseURI).href });
     this.loaded = model;
   }
   detect(image: ImageBitmap) { return this.call<Detection[]>({ type: 'detect', image }, [image]); }

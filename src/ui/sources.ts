@@ -5,7 +5,10 @@ import { FOOTPRINT, type Detection } from '../core/types';
 import type { DetectorClient } from '../vision/client';
 
 export type Drawable = HTMLVideoElement | HTMLCanvasElement;
-export interface Frame { t: number; dets: Detection[] }
+/** `ms` is how long the detector took. The simulation has no detector, so it leaves it out. */
+export interface Frame { t: number; dets: Detection[]; ms?: number }
+/** Called with the moment now on screen, so outlines can be drawn to match it. */
+export type OnView = (t: number) => void;
 
 /** Anything that can feed road users into the near-miss engine. */
 export interface Source {
@@ -14,7 +17,7 @@ export interface Source {
   width: number;
   height: number;
   duration: number | null;
-  run(onFrame: (f: Frame) => void): Promise<void>;
+  run(onFrame: (f: Frame) => void, onView: OnView): Promise<void>;
   stop(): void;
   /** A still picture near time t, or null when it is no longer available. */
   still(t: number): Promise<HTMLCanvasElement | null>;
@@ -48,7 +51,7 @@ abstract class VideoSource implements Source {
   get height() { return this.view.videoHeight; }
   stop() { this.stopped = true; }
   thumb() { return thumbOf(this.view); }
-  abstract run(onFrame: (f: Frame) => void): Promise<void>;
+  abstract run(onFrame: (f: Frame) => void, onView: OnView): Promise<void>;
   abstract still(t: number): Promise<HTMLCanvasElement | null>;
   abstract close(): void;
 
@@ -71,6 +74,8 @@ abstract class VideoSource implements Source {
 export class FileSource extends VideoSource {
   kind = 'file' as const;
   private url: string;
+  /** Fastest playback allowed. X-ray mode plays at normal speed so outlines sit on the picture. */
+  fastest = 4;
   constructor(detector: DetectorClient, file: Blob) { super(detector); this.url = URL.createObjectURL(file); this.view.src = this.url; this.view.preload = 'auto'; }
   async open() {
     await this.loaded();
@@ -78,7 +83,7 @@ export class FileSource extends VideoSource {
     this.duration = Number.isFinite(this.view.duration) ? this.view.duration : null;
     return this;
   }
-  async run(onFrame: (f: Frame) => void) {
+  async run(onFrame: (f: Frame) => void, onView: OnView) {
     const v = this.view, want = 7; // pictures checked per second of video
     let cost = 120, last = -1;
     await v.play();
@@ -88,10 +93,12 @@ export class FileSource extends VideoSource {
       last = t;
       const t0 = performance.now();
       const dets = await this.detector.detect(await createImageBitmap(v));
-      cost = cost * 0.8 + (performance.now() - t0) * 0.2;
-      onFrame({ t, dets });
+      const ms = performance.now() - t0;
+      cost = cost * 0.8 + ms * 0.2;
+      onFrame({ t, dets, ms });
+      onView(t);
       // Slow phones play the video slower instead of skipping moments.
-      const rate = Math.max(0.1, Math.min(4, 1000 / (cost * 1.15 * want)));
+      const rate = Math.max(0.1, Math.min(this.fastest, 1000 / (cost * 1.15 * want)));
       if (Math.abs(rate - v.playbackRate) / v.playbackRate > 0.2) v.playbackRate = rate;
     }
     v.pause();
@@ -117,7 +124,7 @@ export class CameraSource extends VideoSource {
     this.lock = await (navigator as any).wakeLock?.request('screen').catch(() => undefined);
     return this;
   }
-  async run(onFrame: (f: Frame) => void) {
+  async run(onFrame: (f: Frame) => void, onView: OnView) {
     const start = performance.now();
     let last = -1, kept = -1;
     while (!this.stopped) {
@@ -130,7 +137,9 @@ export class CameraSource extends VideoSource {
         this.recent.push({ t, c: copy(this.view, this.width, this.height, 560) });
         while (this.recent[0].t < t - 7) this.recent.shift();
       }
-      onFrame({ t, dets: await this.detector.detect(await createImageBitmap(this.view)) });
+      const t0 = performance.now(), dets = await this.detector.detect(await createImageBitmap(this.view));
+      onFrame({ t, dets, ms: performance.now() - t0 });
+      onView(t);
     }
   }
   async still(t: number) {
@@ -145,20 +154,25 @@ export class ExampleSource implements Source {
   kind = 'example' as const;
   view = document.createElement('canvas');
   width: number; height: number; duration: number;
+  /** Seconds of road time played per second. */
+  speed = 5;
   private stopped = false;
   constructor(private scene: Scenario) {
     this.width = this.view.width = scene.width; this.height = this.view.height = scene.height; this.duration = scene.seconds;
     this.paint(this.view, 0);
   }
-  async run(onFrame: (f: Frame) => void) {
-    const speed = 5, rand = rng(1); // fixed noise: the example gives the same result every time
-    let t = 0, prev = performance.now();
-    while (!this.stopped && t < this.duration) {
+  async run(onFrame: (f: Frame) => void, onView: OnView) {
+    const rand = rng(1); // fixed noise: the example gives the same result every time
+    let t = 0, seen = 0, prev = performance.now();
+    while (!this.stopped && seen < this.duration) {
       await wait(16);
-      const now = performance.now(), target = Math.min(this.duration, t + Math.min(0.5, ((now - prev) / 1000) * speed));
+      const now = performance.now();
+      seen = Math.min(this.duration, seen + Math.min(0.5, ((now - prev) / 1000) * this.speed));
       prev = now;
-      while (t < target) { t += 0.1; onFrame({ t, dets: boxesAt(this.scene, t, 0.015, rand) }); }
-      this.paint(this.view, t);
+      // Pictures are always checked every 0.1 s of road time, so playing slower never changes the result.
+      while (t < seen) { t += 0.1; onFrame({ t, dets: boxesAt(this.scene, t, 0.015, rand) }); }
+      this.paint(this.view, seen);
+      onView(seen);
     }
   }
   stop() { this.stopped = true; }

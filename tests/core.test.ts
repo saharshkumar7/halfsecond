@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { calibrate, toGround, toImage, defaultCamera, PERSON_HEIGHT, type PersonSample } from '../src/core/calibrate';
-import { analyse, findNearMisses, pairGap, safetyScore } from '../src/core/nearmiss';
+import { analyse, findNearMisses, gapNow, groundTracks, liveGap, pairGap, pairsCompared, safetyScore } from '../src/core/nearmiss';
 import { boxesAt, schoolGate, truth } from '../src/core/scenario';
 import { Tracker } from '../src/core/tracker';
 import { dropRiders, nms } from '../src/vision/postprocess';
@@ -47,6 +47,18 @@ describe('time gap', () => {
   it('ignores parked vehicles and distant passes', () => {
     expect(pairGap(line(1, 'person', 0, 0, -3, 0, 1), line(2, 'car', 0, 0, 0, 0, 0))).toBeNull();
     expect(pairGap(line(1, 'person', 0, 0, 9, 1, 0), line(2, 'car', 0, -40, 0, 8, 0))).toBeNull();
+  });
+  it('foretells the gap that is measured afterwards', () => {
+    const child = line(1, 'person', 0, 0, -3, 0, 1), car = line(2, 'car', 0, -40, 0, 8, 0), real = pairGap(child, car)!.gap;
+    const upTo = (t: Track, now: number): Track => ({ ...t, points: t.points.filter(p => p.t <= now) });
+    const at = (now: number) => liveGap(upTo(child, now), upTo(car, now), now);
+    expect(at(1)).toBeNull(); // the child has not reached the car's path yet
+    for (const now of [4.2, 4.4, 4.6]) expect(Math.abs(at(now)!.gap - real)).toBeLessThan(0.15);
+    expect(at(4.2)!.reach).toBeGreaterThan(at(4.6)!.reach);
+    expect(liveGap(child, line(3, 'car', 0, 0, 9, 8, 0), 3)).toBeNull();
+    expect(Math.abs(gapNow(upTo(child, 5.2), upTo(car, 5.2), 5.2)!.gap - real)).toBeLessThan(0.11); // frozen once it has happened
+    expect(gapNow(child, car, 9)).toBeNull();
+    expect(pairsCompared([child, car, line(4, 'person', 60, 0, 0, 0, 1)])).toBe(1);
   });
   it('counts one vehicle passing a group once', () => {
     const car = line(9, 'car', 0, -40, 0, 8, 0);
@@ -95,6 +107,25 @@ describe('whole pipeline on a simulated school gate', () => {
       expect(mean(spErr)).toBeLessThan(0.15);
     });
   }
+  it('settles on the true gap while the road is being watched', () => {
+    let shown = 0, total = 0; const err: number[] = [];
+    for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) {
+      const { s, res } = run(seed, 0.015, 10), tr = new Tracker(), r = seeded(seed + 99), seen: { t: number; kind: string; gap: number }[] = [];
+      for (let t = 0.1; t <= s.seconds; t += 0.1) {
+        tr.update(boxesAt(s, t, 0.015, r), t);
+        const road = groundTracks(tr.all().filter(x => x.points[x.points.length - 1].t > t - 3.2).map(x => ({ ...x, points: x.points.filter(p => p.t > t - 3.2) })), res.camera, s.width, s.height);
+        for (const v of road.filter(x => x.kind !== 'person')) for (const p of road.filter(x => x.kind === 'person')) { const g = gapNow(p, v, t); if (g) seen.push({ t, kind: v.kind, gap: g.gap }); }
+      }
+      for (const n of findNearMisses(truth(s))) {
+        total++;
+        const mine = seen.filter(x => x.kind === n.vehicle && Math.abs(x.t - n.t) < 1.5);
+        if (mine.length) { shown++; err.push(Math.min(...mine.map(x => Math.abs(x.gap - n.gap)))); }
+      }
+    }
+    const mean = err.reduce((x, y) => x + y, 0) / err.length;
+    console.log(`live gap: shown for ${shown}/${total}, ${mean.toFixed(2)} s from the truth on average`);
+    expect(shown / total).toBeGreaterThan(0.85); expect(mean).toBeLessThan(0.2);
+  });
   it('scores the gate higher after the fix', () => expect(run(7, 0.02, 10, true).res.score).toBeGreaterThan(run(7, 0.02, 10).res.score + 20));
   it('scores a gate with no near-misses 100', () => expect(safetyScore([], 50)).toBe(100));
 });

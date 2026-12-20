@@ -10,14 +10,25 @@ const nearest = (tr: PixelTrack | undefined, t: number, tol = 0.5): PixelPoint |
   return best;
 };
 
+/** Where a road user's box is at time t, between two checked pictures. */
+export function boxAt(tr: PixelTrack, t: number): PixelPoint {
+  const p = tr.points;
+  let i = p.length - 1;
+  while (i > 0 && p[i - 1].t >= t) i--;
+  const b = p[i], a = p[i - 1];
+  if (!a || b.t <= t) return b;
+  const k = (t - a.t) / (b.t - a.t), m = (x: number, y: number) => x + (y - x) * k;
+  return { t, x: m(a.x, b.x), y: m(a.y, b.y), w: m(a.w, b.w), h: m(a.h, b.h) };
+}
+
 /** Live outlines over the picture. */
-export function drawOverlay(c: HTMLCanvasElement, tracks: PixelTrack[], w: number, h: number, hot: Set<number>) {
+export function drawOverlay(c: HTMLCanvasElement, tracks: PixelTrack[], w: number, h: number, hot: Set<number>, t: number) {
   if (c.width !== w) c.width = w;
   if (c.height !== h) c.height = h;
   const g = c.getContext('2d')!, k = Math.max(w, h) / 960;
   g.clearRect(0, 0, w, h);
   for (const tr of tracks) {
-    const p = tr.points[tr.points.length - 1], danger = hot.has(tr.id);
+    const p = boxAt(tr, t), danger = hot.has(tr.id);
     g.lineWidth = (danger ? 5 : 2.5) * k;
     g.strokeStyle = danger ? RED : isVehicle(tr.kind) ? YELLOW : '#fff';
     g.strokeRect(p.x - p.w / 2, p.y - p.h, p.w, p.h);

@@ -2,7 +2,8 @@ import '@fontsource-variable/anek-latin/standard.css';
 import '@fontsource-variable/anek-devanagari/wght.css';
 import './style.css';
 import { calibrate, type Camera } from './core/calibrate';
-import { analyse, analyseTracks, groundTracks, personSamples, type NearMiss } from './core/nearmiss';
+import { recommend } from './core/fixes';
+import { analyse, analyseTracks, groundTracks, pairsCompared, personSamples, type NearMiss } from './core/nearmiss';
 import { schoolGate } from './core/scenario';
 import { Steadiness } from './core/steady';
 import { Tracker } from './core/tracker';
@@ -12,6 +13,7 @@ import { getLang, setLang, t, type Key } from './ui/i18n';
 import { drawOverlay, eventPicture } from './ui/pictures';
 import { result, worst } from './ui/result';
 import { CameraSource, ExampleSource, FileSource, type Source } from './ui/sources';
+import { rememberXray, XRay, xrayWanted } from './ui/xray';
 import { DetectorClient } from './vision/client';
 
 const app = document.getElementById('app')!;
@@ -116,34 +118,40 @@ async function run(source: Source) {
   const bar = el('progress', { max: source.duration ?? 1, value: 0 });
   const alarm = el('p', { class: 'alarm', role: 'status' });
   const stage = el('div', { class: 'stage', style: `aspect-ratio:${source.width}/${source.height};max-width:calc(62vh*${(source.width / source.height).toFixed(4)})` }, source.view, over, alarm);
-  let gone = false;
+  const xray = new XRay(source.width, source.height), isExample = source.kind === 'example';
+  let gone = false, deep = xrayWanted(isExample);
   leave = () => { gone = true; source.close(); };
-  const render = () => show(render, el('section', { class: 'run' },
+  const render = () => {
+    if (source instanceof FileSource) source.fastest = deep ? 1 : 4;
+    show(render, el('section', { class: `run${deep ? ' deep' : ''}` },
     el('h1', {}, t(source.kind === 'camera' ? 'filming' : source.kind === 'file' ? 'analysing' : 'exampleRun')),
-    stage, source.duration !== null && bar,
+    el('div', { class: 'duo' }, el('div', { class: 'screen' }, stage, source.duration !== null && bar), deep && xray.panel(), el('div', { class: 'controls' },
     el('dl', { class: 'counts' },
       el('div', {}, el('dt', {}, t('people')), people), el('div', {}, el('dt', {}, t('vehicles')), vehicles), el('div', { class: 'near' }, el('dt', {}, t('nearMisses')), near)),
-    el('button', { class: 'primary', onclick: () => source.stop() }, t('stop')),
-    source.kind === 'camera' && el('p', { class: 'note' }, t('keepStill'))));
+    el('div', { class: 'actions' }, el('button', { class: 'primary', onclick: () => source.stop() }, t('stop')),
+      el('button', { class: 'secondary', id: 'xray', 'aria-pressed': String(deep), onclick: () => { deep = !deep; rememberXray(deep); render(); document.getElementById('xray')?.focus(); } }, t('xray'))),
+    source.kind === 'camera' && el('p', { class: 'note' }, t('keepStill'))))));
+  };
   render();
   const steady = new Steadiness();
 
   let cam: Camera | null = null, camAt = -99, checked = 0, end = 0, hotUntil = 0;
   const hot = new Set<number>(), warned: number[] = [], kept: { t: number; c: HTMLCanvasElement }[] = [];
-  await source.run(({ t: now, dets }) => {
+  await source.run(({ t: now, dets, ms }) => {
     if (gone) return;
     end = now;
     tracker.update(dets, now);
     if (now > hotUntil) { hot.clear(); alarm.classList.remove('on'); }
-    drawOverlay(over, tracker.active(now), source.width, source.height, hot);
+    if (deep) xray.saw(dets.length, tracker.active(now).length, tracker.all().length, ms, detector?.backend);
     bar.value = now;
-    if (now - checked < 1) return;
+    if (now - checked < (isExample ? 0.5 : 1)) return;
     checked = now;
     if (source.kind !== 'example' && steady.push(source.thumb())) { hotUntil = now + 4; alarm.textContent = t('movedLive'); alarm.classList.add('on'); }
     const px = tracker.all();
     // Calibration settles quickly, so it is refreshed less often as filming goes on.
     if (!cam || now - camAt > (camAt < 20 ? 3 : 20)) { cam = calibrate(personSamples(px, source.width, source.height), source.width, source.height); camAt = now; }
-    const a = analyseTracks(groundTracks(px, cam, source.width, source.height), cam, now);
+    const t0 = performance.now(), a = analyseTracks(groundTracks(px, cam, source.width, source.height), cam, now);
+    if (deep) xray.judged(cam, a.tracks, pairsCompared(a.tracks), performance.now() - t0, a.nearMisses.length, recommend(a)[0]);
     people.textContent = String(a.people); vehicles.textContent = String(a.vehicles); near.textContent = String(a.nearMisses.length);
     for (const n of a.nearMisses) {
       if (now - n.t > 3 || warned.some(w => Math.abs(w - n.t) < 2)) continue;
@@ -154,6 +162,14 @@ async function run(source: Source) {
       alarm.textContent = `${t('tooClose')}: ${gapShort(n.gap)}`; alarm.classList.add('on');
       if (source.kind === 'camera' && n.level === 'danger') { beep(); navigator.vibrate?.(120); }
     }
+  }, now => {
+    if (gone) return;
+    const active = tracker.active(now);
+    if (!deep) { if (source instanceof ExampleSource) source.speed = 5; return drawOverlay(over, active, source.width, source.height, hot, now); }
+    const live = xray.gaps(tracker.all(), cam, now);
+    xray.draw(over, active, cam, now, hot, live);
+    // The example slows down while a vehicle closes in, so the numbers can be read.
+    if (source instanceof ExampleSource) source.speed = live.gaps.some(g => g.reach < 1.4) ? 0.6 : 3;
   });
   if (gone) return;
 

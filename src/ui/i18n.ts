@@ -85,6 +85,11 @@ const en = {
   work_stagger: 'End shifts a few minutes apart', workw_stagger: 'Up to {n} people were on the road at once. Smaller groups leave more room between people and vehicles.',
   work_signs: 'Put up walkway and speed signs', workw_signs: 'Show drivers where people cross and how fast they may go before they reach the gate.',
   repTitle: 'Road safety check', repFilmed: 'filmed', repDanger: 'dangerous near-misses', repSpeed: 'speed most vehicles stay under', repClosest: 'Closest calls', repSign: 'Checked by', repDate: 'Signature and date',
+  xray: 'X-ray: show how it works', xWait: 'Waiting for the first pictures', xNote: 'Yellow squares on the road are 1 metre. A number in seconds is the gap expected between a person and a vehicle at that spot. Red means under 1.5 seconds.',
+  x_see: 'See', x_follow: 'Follow', x_measure: 'Measure', x_judge: 'Judge', x_advise: 'Advise',
+  xSee: '{n} found in {ms} ms by the AI on your {chip}', xSim: '{n} in view. Simulated scene, no AI needed here', xGpu: 'graphics chip', xCpu: 'processor',
+  xFollow: 'Following {n} now, {total} so far', xMeasure: 'Camera about {h} m up, tilted {deg}°, from how tall people look', xRough: 'First guess: camera {h} m up, tilted {deg}° down. It needs people at different distances',
+  xJudge: '{n} pairs compared in {ms} ms. Near-misses: {found}', xAdvise: 'Top fix so far: {fix}', xAdviseWait: 'Nothing to fix yet',
   letterText: `Subject: Dangerous traffic at {place}
 
 Respected Sir or Madam,
@@ -184,6 +189,11 @@ const hi: typeof en = {
   work_stagger: 'शिफ़्ट कुछ मिनट के अंतर से ख़त्म करें', workw_stagger: 'एक समय में सड़क पर {n} तक लोग थे। छोटे समूह होंगे तो लोगों और गाड़ियों के बीच ज़्यादा जगह रहेगी।',
   work_signs: 'पैदल रास्ते और गति के बोर्ड लगवाएँ', workw_signs: 'गेट पर पहुँचने से पहले ड्राइवरों को बताएँ कि लोग कहाँ पार करते हैं और गति कितनी रखनी है।',
   repTitle: 'सड़क सुरक्षा जाँच', repFilmed: 'का वीडियो', repDanger: 'ख़तरनाक घटनाएँ', repSpeed: 'ज़्यादातर गाड़ियों की गति इससे कम', repClosest: 'सबसे नज़दीकी घटनाएँ', repSign: 'जाँच करने वाले', repDate: 'हस्ताक्षर और तारीख़',
+  xray: 'एक्स-रे: अंदर से देखें', xWait: 'पहली तस्वीरों का इंतज़ार', xNote: 'सड़क पर पीले खाने 1 मीटर के हैं। सेकंड वाला अंक बताता है कि उस जगह व्यक्ति और गाड़ी के बीच कितना फ़ासला रहने वाला है। लाल मतलब 1.5 सेकंड से कम।',
+  x_see: 'देखना', x_follow: 'पीछा करना', x_measure: 'नापना', x_judge: 'परखना', x_advise: 'सलाह',
+  xSee: 'AI ने आपके {chip} पर {ms} ms में {n} ढूँढे', xSim: 'सामने {n} हैं। यह सिमुलेशन है, यहाँ AI की ज़रूरत नहीं', xGpu: 'ग्राफ़िक्स चिप', xCpu: 'प्रोसेसर',
+  xFollow: 'अभी {n} पर नज़र, अब तक कुल {total}', xMeasure: 'कैमरा लगभग {h} मीटर ऊपर, {deg}° नीचे झुका है। यह लोगों की ऊँचाई से निकाला गया', xRough: 'पहला अनुमान: कैमरा {h} मीटर ऊपर, {deg}° नीचे झुका। अलग-अलग दूरी पर लोग दिखने चाहिए',
+  xJudge: 'व्यक्ति और गाड़ी के {n} जोड़े {ms} ms में मिलाए। बाल-बाल बचे: {found}', xAdvise: 'अब तक सबसे ज़रूरी सुधार: {fix}', xAdviseWait: 'अभी कुछ ठीक करने को नहीं',
   letterText: `विषय: {place} पर ख़तरनाक यातायात
 
 महोदय/महोदया,

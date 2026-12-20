@@ -85,6 +85,17 @@ progress::-moz-progress-bar { background: var(--ink); }
 .counts dd { font-size: 2.25rem; line-height: 1.1; font-weight: 750; font-variant-numeric: tabular-nums; }
 .counts .near dd { color: var(--red); }
 
+/* X-ray */
+#xray[aria-pressed=true] { background: var(--yellow); }
+.deep .alarm { bottom: auto; top: 0; }
+.duo, .screen, .controls { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-content: start; }
+.xray { background: var(--ink); color: #fff; padding: 18px 20px; }
+.xray ol { list-style: none; display: grid; gap: 12px; }
+.xray li { display: grid; grid-template-columns: 14px 5.5em minmax(0, 1fr); gap: 12px; min-height: 3em; }
+.xray i { width: 14px; height: 14px; margin-top: 5px; border: 2px solid var(--yellow); border-radius: 50%; }
+.xray span { font-variant-numeric: tabular-nums; }
+.xray .note { color: #cdd3d1; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--soft); }
+
 /* Gates */
 .gate { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 56px; padding: 0; text-align: left; }
 .gate:hover .go { text-decoration-thickness: 2px; }
@@ -147,6 +158,8 @@ form.fields { margin-top: 14px; }
   .actions :is(.primary, .secondary) { width: 100%; }
 }
 @media (min-width: 940px) {
+  .deep .duo { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: 20px 24px; }
+  .deep .xray { grid-column: 2; grid-row: 1 / 3; }
   .hero { grid-template-columns: 1.1fr 1fr; column-gap: 48px; align-items: center; padding-block: 52px; }
   .hero > * { grid-column: 1; }
   .hero .art { grid-column: 2; grid-row: 1 / 4; }

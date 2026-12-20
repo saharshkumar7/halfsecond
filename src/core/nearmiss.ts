@@ -151,6 +151,46 @@ export function pairGap(person: Track, veh: Track): Omit<NearMiss, 'level' | 'pe
   return { t: Math.max(p.t, veh.points[best.j].t), gap: best.gap, speed: best.s * 3.6, vehicle: veh.kind, vehicleId: veh.id, at: { x: p.x, y: p.y } };
 }
 
+export interface LiveGap { personId: number; vehicleId: number; gap: number; /** Seconds until the vehicle gets there. */ reach: number; at: Pt; front: Pt }
+
+/**
+ * The gap that is about to happen, if the vehicle keeps its present course and speed: when it
+ * reaches a spot, minus when the person was last on that spot. It settles on the same value
+ * pairGap measures afterwards.
+ */
+export function liveGap(person: Track, veh: Track, now: number): LiveGap | null {
+  const [L, W] = FOOTPRINT[veh.kind], i = veh.points.length - 1, v = velocity(veh.points, i), s = Math.hypot(v.x, v.y);
+  if (s < MIN_SPEED) return null;
+  const late = now - veh.points[i].t, c = { x: veh.points[i].x + v.x * late, y: veh.points[i].y + v.y * late }, ux = v.x / s, uy = v.y / s;
+  const last = person.points[person.points.length - 1];
+  const spots = now - last.t < 0.4 ? [...person.points, { ...last, t: now }] : person.points;
+  let best: LiveGap | null = null;
+  for (const p of spots) {
+    const dx = p.x - c.x, dy = p.y - c.y, along = dx * ux + dy * uy;
+    if (p.t > now || Math.abs(dy * ux - dx * uy) >= W / 2 + BODY || along <= -(L / 2 + BODY)) continue;
+    const reach = (along - L / 2 - BODY) / s, gap = now + reach - p.t;
+    if (reach <= 0) continue; // already there: that gap can be measured, not guessed
+    if (reach > GAP_LIMIT || gap > GAP_LIMIT || (best && gap >= best.gap)) continue;
+    best = { personId: person.id, vehicleId: veh.id, gap, reach, at: { x: p.x, y: p.y }, front: { x: c.x + (ux * L) / 2, y: c.y + (uy * L) / 2 } };
+  }
+  return best;
+}
+
+/** What to show right now: the gap just measured, or the one about to happen if that is smaller. */
+export function gapNow(person: Track, veh: Track, now: number, hold = 1.2): LiveGap | null {
+  const next = liveGap(person, veh, now), m = pairGap(person, veh);
+  if (!m || m.t < now - hold || (next && next.gap < m.gap)) return next;
+  const c = veh.points[veh.points.length - 1];
+  return { personId: person.id, vehicleId: veh.id, gap: m.gap, reach: 0, at: m.at, front: { x: c.x, y: c.y } };
+}
+
+const meets = (p: Track, v: Track) => p.points[0].t <= v.points[v.points.length - 1].t + GAP_LIMIT && p.points[p.points.length - 1].t >= v.points[0].t - GAP_LIMIT;
+/** How many person and vehicle pairs were on the road at about the same time, so had to be compared. */
+export const pairsCompared = (tracks: Track[]) => {
+  const people = tracks.filter(t => !isVehicle(t.kind));
+  return tracks.filter(t => isVehicle(t.kind)).reduce((n, v) => n + people.filter(p => meets(p, v)).length, 0);
+};
+
 /** Under 1.5 s is the usual engineering cut-off for a serious conflict. */
 const levelOf = (gap: number, speed: number): Level => (gap < 1.5 && (speed >= 12 || gap < 0.5) ? 'danger' : 'close');
 
@@ -159,7 +199,7 @@ export function findNearMisses(tracks: Track[]): NearMiss[] {
   const out: NearMiss[] = [];
   for (const v of vehs) {
     const hits = people
-      .filter(p => p.points[0].t <= v.points[v.points.length - 1].t + GAP_LIMIT && p.points[p.points.length - 1].t >= v.points[0].t - GAP_LIMIT)
+      .filter(p => meets(p, v))
       .map(p => ({ id: p.id, m: pairGap(p, v) }))
       .filter((x): x is { id: number; m: NonNullable<typeof x.m> } => !!x.m)
       .sort((a, b) => a.m.t - b.m.t);
