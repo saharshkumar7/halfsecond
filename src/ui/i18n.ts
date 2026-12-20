@@ -61,6 +61,30 @@ const en = {
   errModel: 'The detector could not start. Check your internet connection for the first use, then try again.',
   errEmpty: 'No people or moving vehicles were found. Film closer to the road, in daylight, with feet and wheels in view.',
   retry: 'Try again', lang: 'हिन्दी',
+  openGate: 'See every check at this gate', after: 'After',
+  review: 'Was this a real near-miss?', yes: 'Yes', no: 'No', removed: 'Marked as not real. It no longer counts in the score.',
+  reviewed: 'Near-misses checked by a person: {n}. Agreed with: {right}.', reviewMissed: 'Missed by the app: {n}.',
+  missed: 'Near-misses you saw that the app missed', missedNote: 'Checking the app against your own eyes is the best way to know how far to trust it. Your answers go into the report.',
+  when: 'When it happened', whenPeak: 'Riskiest stretch: {a} to {b}, with {n} near-misses.', who: 'Vehicles in near-misses:',
+  whatif: 'What if vehicles slowed down?', whatifSlider: 'Nobody drives faster than {n} km/h',
+  whatifLine: 'The fastest vehicle in a near-miss would stop in about {b} m instead of {a} m. {n} of {total} near-misses involved a vehicle above this limit.',
+  whatifSame: 'Every vehicle in these near-misses was already within this limit.',
+  whatifNote: 'Distance to see, react and stop: 1.5 seconds to react, then firm braking on a dry road. Wet roads need more. This does not predict how many near-misses would be avoided.',
+  gates: 'Your gates', gateSum: '{n} checks.', gateSum1: '1 check.', open: 'Open', loose: 'Checks without a name', up: 'Up {n} points.', down: 'Down {n} points.',
+  trend: 'Score over time', logFix: 'Log a change', logFixNote: 'When something changes on the road, note it here. Then film again at the same time of day to see whether it helped.',
+  logWhat: 'What changed', logWhen: 'Date', logAdd: 'Add this change',
+  fixWorked: 'The score went up after this change: {fix}.', fixNot: 'The score has not clearly improved since this change: {fix}.',
+  fixCaution: 'Weather, traffic and time of day also move the score. Two or three checks after a change give a fairer answer.',
+  fixWait: 'A dotted line marks each change. Film this gate again to compare before and after.',
+  csv: 'Download the numbers (CSV)', csvAll: 'Download every check (CSV)', report: 'Print or save a PDF report', install: 'Add HalfSecond to your home screen',
+  movedLive: 'The phone moved. Keep it still.', movedNote: 'The phone moved during filming, so distances, speeds and the score are less certain. Film again with the phone fixed in place.',
+  site: 'What kind of place is it?', site_school: 'School gate', site_work: 'Factory or workplace gate', site_road: 'Other road',
+  work_slow: 'Slow vehicles down before the gate', workw_slow: 'Most vehicles here stay under about {speed} km/h, so some are faster. Experts recommend 30 km/h or less where people walk among traffic. Ask for a speed breaker or rumble strips.',
+  work_zebra: 'Mark one crossing for people on foot', workw_zebra: '{n} of {total} near-misses happened within a few steps of each other. A marked and lit crossing there gives walkers and drivers one clear place to expect each other.',
+  work_heavy: 'Keep trucks out during shift change', workw_heavy: 'Near-misses with heavy vehicles: {n}. Hold truck entry and exit while workers are walking through the gate.',
+  work_stagger: 'End shifts a few minutes apart', workw_stagger: 'Up to {n} people were on the road at once. Smaller groups leave more room between people and vehicles.',
+  work_signs: 'Put up walkway and speed signs', workw_signs: 'Show drivers where people cross and how fast they may go before they reach the gate.',
+  repTitle: 'Road safety check', repFilmed: 'filmed', repDanger: 'dangerous near-misses', repSpeed: 'speed most vehicles stay under', repClosest: 'Closest calls', repSign: 'Checked by', repDate: 'Signature and date',
   letterText: `Subject: Dangerous traffic at {place}
 
 Respected Sir or Madam,
@@ -136,6 +160,30 @@ const hi: typeof en = {
   errModel: 'पहचान शुरू नहीं हो सकी। पहली बार के लिए इंटरनेट जाँचें और फिर कोशिश करें।',
   errEmpty: 'कोई व्यक्ति या चलती गाड़ी नहीं मिली। दिन की रोशनी में, सड़क के पास से, पैर और पहिए दिखाते हुए वीडियो बनाएँ।',
   retry: 'फिर कोशिश करें', lang: 'English',
+  openGate: 'इस गेट की सभी जाँचें देखें', after: 'बाद में',
+  review: 'क्या यह सच में बाल-बाल बचने की घटना थी?', yes: 'हाँ', no: 'नहीं', removed: 'इसे ग़लत माना गया। अब यह स्कोर में नहीं गिना जाता।',
+  reviewed: 'व्यक्ति ने जाँची घटनाएँ: {n}। सही पाई गईं: {right}।', reviewMissed: 'ऐप से छूटी घटनाएँ: {n}।',
+  missed: 'जो घटनाएँ आपने देखीं पर ऐप से छूट गईं', missedNote: 'ऐप पर कितना भरोसा करें, यह जानने का सबसे अच्छा तरीक़ा है उसे अपनी आँखों से मिलाना। आपके जवाब रिपोर्ट में जाते हैं।',
+  when: 'कब हुआ', whenPeak: 'सबसे ख़तरनाक समय: {a} से {b}, घटनाएँ: {n}।', who: 'घटनाओं में शामिल गाड़ियाँ:',
+  whatif: 'अगर गाड़ियाँ धीमी चलें तो?', whatifSlider: 'कोई {n} km/h से तेज़ न चले',
+  whatifLine: 'इन घटनाओं की सबसे तेज़ गाड़ी {a} मीटर की जगह लगभग {b} मीटर में रुक जाएगी। {total} में से {n} घटनाओं में गाड़ी इस सीमा से तेज़ थी।',
+  whatifSame: 'इन घटनाओं की हर गाड़ी पहले से इस सीमा के अंदर थी।',
+  whatifNote: 'देखने, समझने और रुकने की दूरी: 1.5 सेकंड समझने के लिए, फिर सूखी सड़क पर ज़ोर से ब्रेक। गीली सड़क पर ज़्यादा दूरी लगती है। यह नहीं बताता कि कितनी घटनाएँ टलेंगी।',
+  gates: 'आपके गेट', gateSum: '{n} जाँचें।', gateSum1: '1 जाँच।', open: 'खोलें', loose: 'बिना नाम की जाँचें', up: '{n} अंक बेहतर।', down: '{n} अंक कम।',
+  trend: 'समय के साथ स्कोर', logFix: 'बदलाव दर्ज करें', logFixNote: 'सड़क पर कुछ बदले तो यहाँ लिखें। फिर दिन के उसी समय दोबारा वीडियो बनाकर देखें कि फ़ायदा हुआ या नहीं।',
+  logWhat: 'क्या बदला', logWhen: 'तारीख़', logAdd: 'यह बदलाव जोड़ें',
+  fixWorked: 'इस बदलाव के बाद स्कोर बढ़ा: {fix}।', fixNot: 'इस बदलाव के बाद स्कोर में साफ़ सुधार नहीं दिखा: {fix}।',
+  fixCaution: 'मौसम, भीड़ और दिन के समय से भी स्कोर बदलता है। बदलाव के बाद दो-तीन जाँचें ज़्यादा सही जवाब देती हैं।',
+  fixWait: 'टूटी हुई लकीर हर बदलाव दिखाती है। पहले और बाद की तुलना के लिए इस गेट का फिर वीडियो बनाएँ।',
+  csv: 'आँकड़े डाउनलोड करें (CSV)', csvAll: 'सभी जाँचें डाउनलोड करें (CSV)', report: 'रिपोर्ट प्रिंट करें या PDF बनाएँ', install: 'HalfSecond को होम स्क्रीन पर जोड़ें',
+  movedLive: 'फ़ोन हिल गया। उसे स्थिर रखें।', movedNote: 'वीडियो बनाते समय फ़ोन हिल गया, इसलिए दूरी, रफ़्तार और स्कोर कम भरोसेमंद हैं। फ़ोन को टिकाकर फिर वीडियो बनाएँ।',
+  site: 'यह कैसी जगह है?', site_school: 'स्कूल गेट', site_work: 'फ़ैक्टरी या दफ़्तर का गेट', site_road: 'कोई और सड़क',
+  work_slow: 'गेट से पहले गाड़ियाँ धीमी कराएँ', workw_slow: 'यहाँ ज़्यादातर गाड़ियाँ लगभग {speed} km/h तक चलती हैं और कुछ इससे तेज़। जहाँ लोग गाड़ियों के बीच चलते हैं वहाँ विशेषज्ञ 30 km/h या कम की सलाह देते हैं। स्पीड ब्रेकर या रंबल स्ट्रिप की माँग करें।',
+  work_zebra: 'पैदल लोगों के लिए एक क्रॉसिंग तय करें', workw_zebra: '{total} में से {n} घटनाएँ लगभग एक ही जगह हुईं। वहाँ निशान और रोशनी वाली क्रॉसिंग होने से पैदल लोग और ड्राइवर एक-दूसरे की उम्मीद रखेंगे।',
+  work_heavy: 'शिफ़्ट बदलते समय ट्रक रोकें', workw_heavy: 'भारी गाड़ियों वाली घटनाएँ: {n}। जब कर्मचारी गेट से पैदल निकल रहे हों तब ट्रकों का आना-जाना रोकें।',
+  work_stagger: 'शिफ़्ट कुछ मिनट के अंतर से ख़त्म करें', workw_stagger: 'एक समय में सड़क पर {n} तक लोग थे। छोटे समूह होंगे तो लोगों और गाड़ियों के बीच ज़्यादा जगह रहेगी।',
+  work_signs: 'पैदल रास्ते और गति के बोर्ड लगवाएँ', workw_signs: 'गेट पर पहुँचने से पहले ड्राइवरों को बताएँ कि लोग कहाँ पार करते हैं और गति कितनी रखनी है।',
+  repTitle: 'सड़क सुरक्षा जाँच', repFilmed: 'का वीडियो', repDanger: 'ख़तरनाक घटनाएँ', repSpeed: 'ज़्यादातर गाड़ियों की गति इससे कम', repClosest: 'सबसे नज़दीकी घटनाएँ', repSign: 'जाँच करने वाले', repDate: 'हस्ताक्षर और तारीख़',
   letterText: `विषय: {place} पर ख़तरनाक यातायात
 
 महोदय/महोदया,
@@ -150,7 +198,7 @@ const hi: typeof en = {
 भवदीय,`,
 };
 
-const all = { en, hi };
+export const all = { en, hi };
 export type Key = keyof typeof en;
 let lang: Lang = (() => { try { const s = localStorage.getItem('halfsecond.lang'); if (s === 'en' || s === 'hi') return s; } catch { /* private mode */ } return navigator.language?.startsWith('hi') ? 'hi' : 'en'; })();
 document.documentElement.lang = lang;

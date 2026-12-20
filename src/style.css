@@ -85,6 +85,14 @@ progress::-moz-progress-bar { background: var(--ink); }
 .counts dd { font-size: 2.25rem; line-height: 1.1; font-weight: 750; font-variant-numeric: tabular-nums; }
 .counts .near dd { color: var(--red); }
 
+/* Gates */
+.gate { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 56px; padding: 0; text-align: left; }
+.gate:hover .go { text-decoration-thickness: 2px; }
+.go { text-decoration: underline; text-underline-offset: 4px; }
+.space { margin-top: 24px; }
+.chart svg { display: block; width: 100%; height: auto; max-width: 720px; overflow: visible; font-size: 20px; fill: var(--ink); }
+.chart .soft { fill: var(--soft); }
+
 /* Result */
 .score { --band: var(--yellow); }
 .score.bad { --band: var(--red); color: #fff; }
@@ -111,8 +119,23 @@ progress::-moz-progress-bar { background: var(--ink); }
 .fixes { gap: 22px; }
 .fixes p { margin: 4px 0 6px; }
 .cost { font-weight: 650; color: var(--ink); }
+.ask { margin-top: 14px; }
+.row { display: flex; gap: 10px; margin: 8px 0; }
+.row button { min-width: 88px; }
+.row button[aria-pressed=true] { background: var(--ink); color: #fff; }
+.events .gone { opacity: .6; text-decoration: line-through; }
+.when { margin-top: 32px; }
+.when .chart { margin-bottom: 8px; }
+.lab .chart { margin: 18px 0 8px; max-width: 640px; }
+.tally { margin-top: 10px; font-weight: 650; max-width: 44em; }
+input[type=range] { width: 100%; height: 44px; margin: 0; accent-color: var(--ink); }
+.fields { display: flex; flex-wrap: wrap; gap: 16px; align-items: end; }
+.fields .field { flex: 1 1 16em; }
+form.fields { margin-top: 14px; }
+.field.short { margin-top: 18px; }
+.short input { max-width: 120px; }
 .field { display: grid; gap: 6px; font-weight: 650; max-width: 30em; }
-.field input, textarea { width: 100%; min-height: 50px; padding: 10px 14px; border: 2px solid var(--ink); border-radius: 6px; background: #fff; font: inherit; font-weight: 450; }
+.field :is(input:not([type=range]), select), textarea { width: 100%; min-height: 50px; padding: 10px 14px; border: 2px solid var(--ink); border-radius: 6px; background: #fff; font: inherit; font-weight: 450; }
 .compare { margin-top: 14px; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: 30em; margin-bottom: 10px; }
 .pair div { display: grid; align-content: start; }
@@ -129,4 +152,36 @@ progress::-moz-progress-bar { background: var(--ink); }
   .hero .art { grid-column: 2; grid-row: 1 / 4; }
   .cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .events { flex-wrap: wrap; }
+}
+
+/* Printed report */
+.report { display: none; }
+@page { size: A4; margin: 13mm; }
+@media print {
+  #app { display: none; }
+  body { background: #fff; overflow: visible; }
+  .report { display: block; font-size: 10.5pt; line-height: 1.4; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .report header { display: flex; justify-content: space-between; margin-bottom: 10pt; }
+  .report h1 { font-size: 21pt; margin-bottom: 10pt; overflow-wrap: anywhere; }
+  .report h2 { font-size: 13pt; margin: 0 0 5pt; }
+  .report section { padding: 12pt 0 0; break-inside: avoid; }
+  .report img { display: block; width: 100%; }
+  .report .small { font-size: 9pt; color: var(--soft); }
+  .warn { padding: 6pt 9pt; margin-bottom: 8pt; border: 1.5pt solid var(--red); font-weight: 600; }
+  .repscore { display: flex; gap: 16pt; align-items: center; padding: 12pt 14pt; margin-bottom: 8pt; background: var(--yellow); }
+  .repscore.bad { background: var(--red); color: #fff; }
+  .repscore.good { background: var(--green); color: #fff; }
+  .repscore > b { font-size: 50pt; line-height: .9; font-weight: 780; font-stretch: 78%; padding-top: 6pt; }
+  .facts { display: flex; gap: 16pt; padding-top: 4pt; }
+  .facts div { flex: 1; }
+  .facts b { display: block; font-size: 14pt; line-height: 1.2; }
+  .facts span { color: var(--soft); font-size: 9pt; line-height: 1.25; display: block; }
+  .repevents { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9pt; font-size: 9pt; }
+  .repevents p { margin-top: 4pt; }
+  .report ol { padding-left: 14pt; }
+  .report li + li { margin-top: 4pt; }
+  .reptwo { display: grid; grid-template-columns: 1fr 1fr; gap: 16pt; break-inside: avoid; }
+  .repchart { max-width: 330pt; }
+  .sign { display: flex; gap: 24pt; margin-top: 34pt; break-inside: avoid; }
+  .sign span { flex: 1; border-top: 1pt solid var(--ink); padding-top: 4pt; }
 }

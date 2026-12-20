@@ -27,6 +27,17 @@ Score = 100 x exp(-w / 25), where w is near-misses per 100 people and dangerous 
 This formula is our own and has not been checked against crash records.
 No score is given below 10 people or 1 minute.
 
+## Made for repeat use
+
+- **Review**: a person answers yes or no to each near-miss and adds any the app missed. The score updates and the tally goes in the report.
+- **Gate history**: named places keep their scores over time. Log a change, such as a speed breaker, and compare before and after.
+- **Slower traffic**: shows the stopping distance at a lower speed (1.5 s to react, then 7 m/s2 on a dry road). It does not predict near-misses avoided.
+- **PDF report and CSV**: a two-page report to print or save, and the numbers for a spreadsheet.
+- **School or workplace**: advice changes for factory gates at shift change.
+- **Phone moved**: the app warns while filming and marks the result as less certain.
+
+Checks are stored only on the device. Clearing browser data deletes them, so download the CSV to keep a copy.
+
 ## What has and has not been tested
 
 - Simulated gates with known answers: see `npm test` for the current figures. The simulation shares the app's

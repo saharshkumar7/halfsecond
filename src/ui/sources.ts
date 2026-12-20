@@ -1,5 +1,6 @@
 import { at, boxesAt, rng, ROAD, type Scenario } from '../core/scenario';
 import { toImage } from '../core/calibrate';
+import { greyThumb, THUMB_H, THUMB_W } from '../core/steady';
 import { FOOTPRINT, type Detection } from '../core/types';
 import type { DetectorClient } from '../vision/client';
 
@@ -17,6 +18,8 @@ export interface Source {
   stop(): void;
   /** A still picture near time t, or null when it is no longer available. */
   still(t: number): Promise<HTMLCanvasElement | null>;
+  /** A tiny grey copy of the current picture. */
+  thumb(): Float32Array;
   close(): void;
 }
 
@@ -28,6 +31,13 @@ const copy = (src: Drawable, w: number, h: number, max = 720) => {
   return c;
 };
 
+const thumbs = (() => { const c = document.createElement('canvas'); c.width = THUMB_W; c.height = THUMB_H; return c.getContext('2d', { willReadFrequently: true })!; })();
+function thumbOf(src: Drawable) {
+  thumbs.imageSmoothingQuality = 'high';
+  thumbs.drawImage(src, 0, 0, THUMB_W, THUMB_H);
+  return greyThumb(thumbs.getImageData(0, 0, THUMB_W, THUMB_H).data);
+}
+
 abstract class VideoSource implements Source {
   abstract kind: 'camera' | 'file';
   view = Object.assign(document.createElement('video'), { muted: true, playsInline: true });
@@ -37,6 +47,7 @@ abstract class VideoSource implements Source {
   get width() { return this.view.videoWidth; }
   get height() { return this.view.videoHeight; }
   stop() { this.stopped = true; }
+  thumb() { return thumbOf(this.view); }
   abstract run(onFrame: (f: Frame) => void): Promise<void>;
   abstract still(t: number): Promise<HTMLCanvasElement | null>;
   abstract close(): void;
@@ -151,6 +162,7 @@ export class ExampleSource implements Source {
     }
   }
   stop() { this.stopped = true; }
+  thumb() { return thumbOf(this.view); }
   async still(t: number) { const c = document.createElement('canvas'); c.width = this.width; c.height = this.height; this.paint(c, t); return c; }
   close() { this.stopped = true; }
 

@@ -48,6 +48,6 @@ export async function open(url, { width = 1440, height = 900, args = [], exe = C
       throw new Error(`timed out: ${expr}\n${logs.slice(-15).join('\n')}`);
     },
     shot: async file => writeFileSync(file, Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).result.data, 'base64')),
-    close: async () => { await send('Browser.close').catch(() => {}); ws.close(); await sleep(600); proc.kill(); try { rmSync(dir, { recursive: true, force: true }); } catch {} },
+    close: async () => { await Promise.race([send('Browser.close'), sleep(1500)]); ws.close(); await sleep(600); proc.kill(); try { rmSync(dir, { recursive: true, force: true }); } catch {} },
   };
 }
